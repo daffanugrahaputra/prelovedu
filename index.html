@@ -137,6 +137,20 @@ details p{padding:0 22px 18px;color:var(--mut)}
 .final .lead{margin:14px auto 26px}
 footer.site{border-top:1px solid var(--line);padding:28px 0;font-size:14px;color:var(--mut)}
 footer.site .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.item{cursor:pointer}.item:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.item .more{margin-top:auto;padding-top:6px;font-size:13px;font-weight:700;color:var(--pri)}
+dialog.pd{border:0;border-radius:20px;padding:0;width:min(760px,94vw);max-height:92vh;overflow:auto;background:#fff;color:var(--ink)}
+dialog.pd::backdrop{background:rgba(20,30,25,.55)}
+.pd-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pd-grid img{width:100%;height:100%;min-height:260px;object-fit:cover}
+.pd-b{padding:26px;display:flex;flex-direction:column;gap:10px}
+.pd-b h3{font-size:22px}
+.pd-b .price{font-size:26px}
+.pd-b dl{margin:4px 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.pd-b dt{color:var(--mut)}.pd-b dd{margin:0;font-weight:600}
+.pd-x{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:22px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.pd-note{font-size:12.5px;color:var(--mut)}
+@media(max-width:640px){.pd-grid{grid-template-columns:minmax(0,1fr)}.pd-grid img{min-height:200px;max-height:240px}}
 @media(max-width:900px){.hero-grid,.proof,.signup{grid-template-columns:minmax(0,1fr)}.cat{grid-template-columns:repeat(2,minmax(0,1fr))}.ben,.steps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.nav .btn{display:none}.collage{grid-template-rows:170px 140px}.sticker{right:4px}.cat{gap:12px}.item .b{padding:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.item img{transition:none}}
@@ -322,8 +336,20 @@ const items=[
  ['photo-1550399105-c4db5fb85c18','Novel & buku bacaan campur','Rp15.000/buku','','Baik','FIB · Tembalang'],
  ['photo-1571260899304-425eee4c7efc','Modul & buku teks semester 1','Rp25.000','Rp80.000','Baik','FKM · Tembalang']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('cat').innerHTML=items.map(([id,t,p,o,c,l])=>`<article class="item"><div class="img"><img src="${IMG(id)}" alt="${esc(t)}" loading="lazy"></div><div class="b"><h3>${esc(t)}</h3><div class="price">${esc(p)}${o?`<s>${esc(o)}</s>`:''}</div><span class="cond">${esc(c)}</span><span class="loc">${esc(l)}</span></div></article>`).join('');
+document.getElementById('cat').innerHTML=items.map(([id,t,p,o,c,l],i)=>`<article class="item" data-i="${i}" tabindex="0" role="button" aria-label="Lihat detail ${esc(t)}"><div class="img"><img src="${IMG(id)}" alt="${esc(t)}" loading="lazy"></div><div class="b"><h3>${esc(t)}</h3><div class="price">${esc(p)}${o?`<s>${esc(o)}</s>`:''}</div><span class="cond">${esc(c)}</span><span class="loc">${esc(l)}</span><span class="more">Lihat detail →</span></div></article>`).join('');
 
+const D=['Pengantar Ekonomi Mikro, Pengantar Akuntansi 1, dan Pengantar Bisnis. Ada stabilo di beberapa bab, halaman lengkap.','Casio fx-991 untuk Kalkulus & Statistika. Semua tombol normal, layar jernih, termasuk cover.','Muat laptop 15 inci, ada slot botol dan kantong depan. Dipakai 1 semester, resleting lancar.','Lampu meja lengan lipat, cahaya putih. Cocok untuk belajar malam di kos.','Bluetooth, baterai masih awet ±15 jam. Bantalan telinga bersih.','Size 41, sol masih tebal. Ada bekas pakai wajar di bagian samping.','Campuran novel dan buku bacaan umum, kondisi rapi. Harga per buku, bisa pilih.','Modul dan buku teks mata kuliah semester 1, sebagian ada catatan pensil.'];
+const dlg=document.createElement('dialog');dlg.className='pd';dlg.setAttribute('aria-label','Detail barang');document.body.appendChild(dlg);
+const openItem=i=>{const [id,t,p,o,c,l]=items[i];
+ dlg.innerHTML=`<div style="position:relative"><button class="pd-x" type="button" aria-label="Tutup">×</button><div class="pd-grid"><img src="https://images.unsplash.com/${id}?w=900&q=80&auto=format&fit=crop" alt="${esc(t)}"><div class="pd-b"><span class="cond">${esc(c)}</span><h3>${esc(t)}</h3><div class="price">${esc(p)}${o?`<s>${esc(o)}</s>`:''}</div><p style="color:var(--mut);font-size:15px">${esc(D[i]||'')}</p><dl><dt>Lokasi COD</dt><dd>${esc(l)}</dd><dt>Pembayaran</dt><dd>QRIS / e-wallet, dana ditahan Rekber</dd></dl><a class="btn btn-acc" href="#daftar" id="pd-cta">Mau barang ini? Gabung waitlist</a><span class="pd-note">PrelovedU belum diluncurkan. Barang di atas contoh ilustrasi; daftar waitlist untuk dikabari saat jual-beli dibuka.</span></div></div></div>`;
+ dlg.querySelector('.pd-x').onclick=()=>dlg.close();
+ dlg.querySelector('#pd-cta').onclick=()=>{track('cta_click',{cta_location:'detail_barang',item_name:t});dlg.close();const m=document.querySelector('input[name=minat][value=Beli]');if(m)m.checked=true;};
+ track('view_item',{item_name:t,price:p});
+ if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');};
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
+const cat=document.getElementById('cat');
+cat.addEventListener('click',e=>{const a=e.target.closest('.item');if(a)openItem(+a.dataset.i);});
+cat.addEventListener('keydown',e=>{const a=e.target.closest('.item');if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openItem(+a.dataset.i);}});
 const track=(name,params)=>{try{if(typeof gtag==='function')gtag('event',name,params||{});}catch(e){}};
 document.querySelectorAll('[data-cta]').forEach(a=>a.addEventListener('click',()=>track('cta_click',{cta_location:a.dataset.cta})));
 
