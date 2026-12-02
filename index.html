@@ -39,7 +39,7 @@ h2{font-size:clamp(28px,3.4vw,40px);font-weight:800;letter-spacing:-.015em}
 h3{font-size:19px;font-weight:700}
 p{margin:0}
 .lead{font-size:clamp(16px,1.6vw,19px);color:var(--mut);max-width:60ch}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:12px;font:700 16px/1 inherit;font-family:inherit;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:12px;font-family:inherit;font-weight:700;font-size:16px;line-height:1;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-2px)}
 .btn:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .btn-acc{background:var(--acc);color:#fff;box-shadow:0 8px 20px -8px rgba(224,123,38,.7)}
@@ -80,11 +80,10 @@ header{position:sticky;top:0;z-index:20;background:rgba(247,245,240,.92);backdro
 .ben svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* steps */
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:36px}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:s}
+.steps{margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:s}
 .steps li{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;position:relative}
 .steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--priL);color:var(--pri);font-weight:800;margin-bottom:14px}
 .steps p{color:var(--mut);margin-top:8px;font-size:15.5px}
-.steps ol{margin:0;padding:0}
 /* catalogue */
 .cat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
@@ -343,7 +342,8 @@ f.addEventListener('submit',async e=>{
   const body={Nama:d.nama,Kontak:d.kontak,Kampus:d.kampus,Minat:d.minat,Sumber:p.get('utm_source')||'langsung',Kampanye:p.get('utm_campaign')||'-',_subject:'Lead baru waitlist PrelovedU',_template:'table',_captcha:'false'};
   try{
     const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)});
-    if(!r.ok)throw new Error(r.status);
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||String(j.success)!=='true')throw new Error(j.message||r.status);
     track('generate_lead',{kampus:d.kampus,minat:d.minat});
     f.reset();msg.textContent='Berhasil! Kamu sudah masuk waitlist PrelovedU. Kami kabari saat peluncuran.';msg.className='msg ok';
   }catch(err){msg.textContent='Gagal mengirim. Coba lagi sebentar lagi ya.';msg.className='msg err';}
